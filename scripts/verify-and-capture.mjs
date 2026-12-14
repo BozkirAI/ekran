@@ -257,16 +257,15 @@ async function generateBrandPngAssets(browser) {
       await page.screenshot({ path: path.join(brandDir, name), omitBackground: true });
     }
 
-    // 2. Social OpenGraph Cover (1200x630)
+    // 2. Social OpenGraph Cover (1200x630) using the exact uploaded BozkırEdu | KonPLR lockup
+    const lockupB64 = fs.readFileSync(path.join(brandDir, "lockup-black.png")).toString("base64");
     await page.setViewportSize({ width: 1200, height: 630 });
     await page.setContent(`
       <html>
         <body style="margin:0;width:1200px;height:630px;background:#ffffff;color:#000000;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:56px 64px;box-sizing:border-box;background-image:radial-gradient(rgba(0,0,0,0.08) 1px, transparent 1px);background-size:24px 24px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="font-size:34px;letter-spacing:-0.03em;display:flex;align-items:center;gap:14px;">
-              <span><span style="font-weight:300">bozkır</span><span style="font-weight:800;font-style:italic">edu</span></span>
-              <span style="display:inline-block;width:1.5px;height:28px;background:#cfcfcf;"></span>
-              <span><span style="font-weight:400">Kon</span><span style="font-weight:800">PLR</span></span>
+            <div style="display:flex;align-items:center;gap:18px;">
+              <img src="data:image/png;base64,${lockupB64}" style="height:40px;width:auto;display:block;" />
               <span style="font-family:ui-monospace,monospace;font-size:15px;font-weight:700;border:1.5px solid #000;border-radius:8px;padding:6px 12px;">ekran.bozkiredu.org</span>
             </div>
             <div style="font-family:ui-monospace,monospace;font-size:14px;font-weight:700;background:#000;color:#fff;padding:8px 16px;border-radius:8px;">ÜCRETSİZ · FİLİGRANSIZ · PWA</div>

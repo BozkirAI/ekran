@@ -307,6 +307,14 @@ pre,
   letter-spacing: -0.03em;
 }
 
+.brand-logo-img {
+  transition: filter 180ms ease;
+}
+
+:root[data-theme="dark"] .brand-logo-img {
+  filter: invert(1);
+}
+
 .glass-header {
   background-color: var(--surface-glass);
   backdrop-filter: blur(14px);

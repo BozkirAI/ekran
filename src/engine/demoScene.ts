@@ -183,9 +183,9 @@ export function renderDemoScene(
   // BozkırEdu wordmark
   ctx.fillStyle = "#09090b";
   ctx.font = '300 22px "Plus Jakarta Sans Variable", system-ui, sans-serif';
-  ctx.fillText("bozkır", 32, 41);
+  ctx.fillText("Bozkır", 32, 41);
   ctx.font = 'italic 800 22px "Plus Jakarta Sans Variable", system-ui, sans-serif';
-  ctx.fillText("edu", 95, 41);
+  ctx.fillText("Edu", 97, 41);
 
   // Pill badge
   roundRectPath(ctx, 146, 21, 108, 25, 6);

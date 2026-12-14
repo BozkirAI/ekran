@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./public/brand/bozkiredu-white.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./public/brand/bozkiredu-black.svg" />
-    <img alt="BozkırEdu × KonPLR" src="./public/brand/bozkiredu-black.svg" width="380" />
+    <source media="(prefers-color-scheme: dark)" srcset="./public/brand/lockup-white.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./public/brand/lockup-black.png" />
+    <img alt="BozkırEdu | KonPLR" src="./public/brand/lockup-black.png" width="420" />
   </picture>
 </p>
 
