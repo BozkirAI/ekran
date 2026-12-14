@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" href="/brand/favicon.png" />
+    <link rel="apple-touch-icon" href="/brand/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script>
+      (function () {
+        try {
+          var preset = localStorage.getItem("bozkiredu-ekran-theme");
+          var osDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var darkPresets = { "bw-dark": "#000000", midnight: "#0b0f17" };
+          var lightPresets = { "bw-light": "#ffffff", paper: "#f7f4ec" };
+          var chosen =
+            preset && (darkPresets[preset] || lightPresets[preset])
+              ? preset
+              : osDark
+                ? "bw-dark"
+                : "bw-light";
+          var mode = darkPresets[chosen] ? "dark" : "light";
+          var tcColor = darkPresets[chosen] || lightPresets[chosen] || "#ffffff";
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.dataset.preset = chosen;
+          var lowRam = localStorage.getItem("bozkiredu-ekran-lowram") === "1";
+          if (lowRam) {
+            document.documentElement.dataset.animations = "off";
+            document.documentElement.dataset.effects = "off";
+          }
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute("content", mode);
+          var tc = document.createElement("meta");
+          tc.name = "theme-color";
+          tc.id = "theme-color-override";
+          tc.content = tcColor;
+          document.head.appendChild(tc);
+        } catch (e) {}
+      })();
+    </script>
+
+    <style>
+      #boot-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--surface-page, #ffffff);
+        color: var(--ink-primary, #000000);
+        transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1), visibility 280ms ease;
+      }
+      :root[data-theme="dark"] #boot-curtain {
+        background-color: #000000;
+        color: #ffffff;
+      }
+      :root[data-preset="paper"] #boot-curtain {
+        background-color: #f7f4ec;
+        color: #171411;
+      }
+      :root[data-preset="midnight"] #boot-curtain {
+        background-color: #0b0f17;
+        color: #f1f5fb;
+      }
+      #boot-curtain[data-ready="true"] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .boot-wordmark {
+        position: relative;
+        font-family: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif;
+        font-size: clamp(1.5rem, 4vw, 2.25rem);
+        letter-spacing: -0.03em;
+        line-height: 1;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.45rem;
+      }
+      .boot-ink-ghost {
+        color: var(--ink-muted, #666666);
+      }
+      .boot-ink-fill {
+        position: absolute;
+        inset: 0;
+        color: var(--ink-primary, #000000);
+        clip-path: inset(0 100% 0 0);
+        animation: bootInkReveal 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+      }
+      @keyframes bootInkReveal {
+        to {
+          clip-path: inset(0 0% 0 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-ink-fill {
+          clip-path: inset(0 0% 0 0);
+          animation: none;
+        }
+        #boot-curtain {
+          transition: none;
+        }
+      }
+      :root[data-animations="off"] .boot-ink-fill {
+        clip-path: inset(0 0% 0 0);
+        animation: none;
+      }
+      :root[data-animations="off"] #boot-curtain {
+        transition: none;
+      }
+    </style>
+
+    <title>KonPLR · BozkırEdu Ekran Stüdyosu — Çevrimdışı Sinematik Ekran Kaydedici ve Demo GIF</title>
+    <meta
+      name="description"
+      content="KonPLR (BozkırEdu Ekran Stüdyosu) — Ücretsiz, reklamsız, filigransız, süre sınırı olmayan ve %100 tarayıcı içi çalışan çevrimdışı PWA sinematik yakınlaştırmalı ekran kaydedici, ürün lansman videosu ve 960x540 GitHub README demo GIF stüdyosu."
+    />
+    <meta
+      name="keywords"
+      content="KonPLR, ekran kaydedici, sinematik ekran kaydı, tarayıcı içi ekran kaydedici, filigransız video kaydedici, demo gif üretici, github readme gif, screen studio alternatifi, ücretsiz ekran kaydedici, çevrimdışı PWA, BozkırEdu"
+    />
+    <meta name="author" content="Deniz Çınar Güven (BozkırAI / BozkırEdu)" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://ekran.bozkiredu.org/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="KonPLR · BozkırEdu Ekran Stüdyosu" />
+    <meta
+      property="og:title"
+      content="KonPLR · BozkırEdu Ekran Stüdyosu — Sinematik Ekran Kaydedici ve Demo GIF"
+    />
+    <meta
+      property="og:description"
+      content="Videoları hiçbir sunucuya yüklemeden tarayıcı içinde yay fizikli kamera yakınlaştırma, pencere çerçevesi, tuş vuruşu katmanı ve tek tıkla 960x540 README demo GIF üretin."
+    />
+    <meta property="og:url" content="https://ekran.bozkiredu.org/" />
+    <meta property="og:image" content="https://ekran.bozkiredu.org/brand/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="KonPLR — BozkırEdu Ekran Stüdyosu sinematik ekran kaydı ve zaman çizelgesi arayüzü"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="KonPLR · BozkırEdu Ekran Stüdyosu — Sinematik Ekran Kaydedici ve Demo GIF"
+    />
+    <meta
+      name="twitter:description"
+      content="Ücretsiz, reklamsız, filigransız, %100 tarayıcı içi çevrimdışı ekran kaydı, kamera zoom stüdyosu ve 960x540 README GIF üretici."
+    />
+    <meta name="twitter:image" content="https://ekran.bozkiredu.org/brand/og-cover.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "KonPLR — BozkırEdu Ekran Stüdyosu",
+            "alternateName": ["KonPLR", "BozkırEdu Ekran Stüdyosu", "ekran.bozkiredu.org"],
+            "url": "https://ekran.bozkiredu.org/",
+            "description": "Ücretsiz, reklamsız, filigransız, süre sınırı olmayan ve %100 tarayıcı içi çalışan çevrimdışı PWA sinematik yakınlaştırmalı ekran kaydedici, ürün lansman videosu ve yüksek kaliteli demo GIF üretim platformu.",
+            "inLanguage": "tr",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web, Windows, macOS, Linux, ChromeOS",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "softwareVersion": "1.0.0",
+            "author": {
+              "@type": "Person",
+              "name": "Deniz Çınar Güven"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "BozkırAI / BozkırEdu",
+              "url": "https://bozkiredu.org"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "TRY"
+            },
+            "featureList": [
+              "Kritik sönümlü yay fiziği ile sinematik kamera yakınlaştırma",
+              "%100 tarayıcı içi sıfır sunucu ekran, mikrofon ve webcam kaydı",
+              "Mevcut MP4 ve WebM ekran kayıtlarını içe aktarma ve çerçeveleme",
+              "16 duvar kâğıdı gradyanı, macOS ve tarayıcı çerçevesi, 3D eğim",
+              "Canlı tıklama halkası, tuş vuruşu rozeti (Keystroke HUD) ve ses halkalı webcam balonu",
+              "Tek tıkla filigransız WebM/MP4 video, 960x540 README demo GIF ve 4K PNG kapak çıktısı",
+              "Çevrimdışı PWA desteği ve IndexedDB şablon deposu"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "BozkırEdu Ekran Stüdyosu videolarımı bir sunucuya yüklüyor mu?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hayır. Ekran kaydı, video işleme, yay fizikli kamera yakınlaştırma ve GIF kodlama işlemleri tamamen kendi tarayıcınızda çalışır. Hiçbir video karesi veya ses verisi cihazınızdan dışarı çıkmaz."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Kayıt süresi sınırı, filigran veya ücretli plan var mı?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hayır. BozkırEdu Ekran Stüdyosu MIT lisanslı, tamamen ücretsiz, reklamsız ve filigransız bir açık kaynak projesidir. Kayıt süresi yalnızca cihaz belleğinizle sınırlıdır."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "İnternet bağlantısı olmadan veya izin vermeden deneyebilir miyim?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Evet. Yerleşik 8 saniyelik BozkırEdu uygulama demo sahnesi ile ekran paylaşımı izni vermeden tüm yakınlaştırma bloklarını, çerçeveleri ve GIF dışa aktarımını deneyebilir; PWA olarak yükleyip çevrimdışı kullanabilirsiniz."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="boot-curtain" aria-hidden="true">
+      <div class="boot-wordmark">
+        <span class="boot-ink-ghost">
+          <span style="font-weight: 300">bozkır</span><span style="font-weight: 800; font-style: italic">edu</span>
+          <span style="font-weight: 300; margin: 0 0.25rem">|</span>
+          <span style="font-weight: 400">Kon</span><span style="font-weight: 800">PLR</span>
+        </span>
+        <span class="boot-ink-fill">
+          <span style="font-weight: 300">bozkır</span><span style="font-weight: 800; font-style: italic">edu</span>
+          <span style="font-weight: 300; margin: 0 0.25rem">|</span>
+          <span style="font-weight: 400">Kon</span><span style="font-weight: 800">PLR</span>
+        </span>
+      </div>
+    </div>
+
+    <div id="root"></div>
+
+    <noscript>
+      <main
+        style="
+          max-width: 720px;
+          margin: 2.5rem auto;
+          padding: 1.5rem;
+          font-family: system-ui, -apple-system, sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1>BozkırEdu Ekran Stüdyosu (ekran.bozkiredu.org)</h1>
+        <p>
+          Ücretsiz, reklamsız, filigransız, süre sınırı olmayan ve %100 tarayıcı içinde çevrimdışı
+          çalışan sinematik ekran kaydedici, ürün lansman videosu ve 960x540 GitHub README demo GIF
+          üretim stüdyosu.
+        </p>
+        <h2>Temel Özellikler</h2>
+        <ul>
+          <li>Canlı ekran, pencere, sekme, mikrofon ve sürüklenebilir webcam balonu kaydı</li>
+          <li>Mevcut MP4 veya WebM kayıtlarını içe aktarıp sinematik çerçeve ve zoom ekleme</li>
+          <li>Kritik sönümlü yay fiziği ile pürüzsüz kamera yakınlaştırma blokları</li>
+          <li>16 duvar kâğıdı gradyanı, macOS pencere çubuğu, düzenlenebilir tarayıcı adresi ve 3D eğim</li>
+          <li>Ekranda canlı tıklama halkası ve tuş vuruşu (Keystroke HUD) katmanı</li>
+          <li>Filigransız WebM/MP4 video, renk nicemlemeli 960x540 demo GIF ve 4K PNG kapak çıktısı</li>
+        </ul>
+        <p>
+          Geliştirici: Deniz Çınar Güven (BozkırAI / BozkırEdu) · Lisans: MIT. Stüdyoyu çalıştırmak
+          için tarayıcınızda JavaScript desteğini etkinleştirin.
+        </p>
+      </main>
+    </noscript>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

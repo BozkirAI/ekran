@@ -1,0 +1,33 @@
+{
+  "name": "KonPLR — BozkırEdu Ekran Stüdyosu",
+  "short_name": "KonPLR",
+  "description": "Ücretsiz, reklamsız, filigransız, %100 tarayıcı içi çevrimdışı sinematik ekran kaydedici ve README demo GIF stüdyosu.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "lang": "tr",
+  "categories": ["productivity", "utilities", "education", "video"],
+  "icons": [
+    {
+      "src": "/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
