@@ -24,6 +24,7 @@ import type {
   WebcamCorner,
 } from "../engine/types";
 import { WALLPAPER_PRESETS } from "../engine/wallpapers";
+import { useI18n } from "../i18n/I18nContext";
 import { SpringSegmentedControl } from "./SpringSegmentedControl";
 
 export type InspectorTabId = "background" | "frame" | "camera" | "webcam" | "layers";
@@ -53,14 +54,6 @@ interface InspectorPanelProps {
   onImportProjectJson: (file: File) => void;
 }
 
-const INSPECTOR_TABS = [
-  { value: "background" as const, label: "Zemin", title: "Arka Plan ve Duvar Kâğıdı", icon: <Palette className="h-3.5 w-3.5" /> },
-  { value: "frame" as const, label: "Çerçeve", title: "Pencere Çerçevesi ve Gölge", icon: <Frame className="h-3.5 w-3.5" /> },
-  { value: "camera" as const, label: "Kamera", title: "Kamera Zoom ve İmleç Fiziği", icon: <Wand2 className="h-3.5 w-3.5" /> },
-  { value: "webcam" as const, label: "Webcam", title: "Webcam Balonu ve Ses", icon: <Camera className="h-3.5 w-3.5" /> },
-  { value: "layers" as const, label: "Katman", title: "Tuş Vuruşu, Şablon ve Yedek", icon: <Keyboard className="h-3.5 w-3.5" /> },
-];
-
 export function InspectorPanel({
   project,
   activeTab,
@@ -85,11 +78,12 @@ export function InspectorPanel({
   onExportProjectJson,
   onImportProjectJson,
 }: InspectorPanelProps) {
+  const { locale, t } = useI18n();
   const bgFileRef = useRef<HTMLInputElement>(null);
   const jsonFileRef = useRef<HTMLInputElement>(null);
 
   const [newKeyCombo, setNewKeyCombo] = useState("Ctrl + K");
-  const [newKeyCaption, setNewKeyCaption] = useState("Komut Paleti");
+  const [newKeyCaption, setNewKeyCaption] = useState("");
   const [templateName, setTemplateName] = useState("");
 
   const selectedZoom = selectedZoomBlockId
@@ -98,6 +92,41 @@ export function InspectorPanel({
 
   const gradients = WALLPAPER_PRESETS.filter((w) => w.kind === "gradient");
   const solids = WALLPAPER_PRESETS.filter((w) => w.kind === "solid");
+
+  const inspectorTabs = [
+    {
+      value: "background" as const,
+      label: t.inspector.tabs.background.label,
+      title: t.inspector.tabs.background.title,
+      icon: <Palette className="h-3.5 w-3.5" />,
+    },
+    {
+      value: "frame" as const,
+      label: t.inspector.tabs.frame.label,
+      title: t.inspector.tabs.frame.title,
+      icon: <Frame className="h-3.5 w-3.5" />,
+    },
+    {
+      value: "camera" as const,
+      label: t.inspector.tabs.camera.label,
+      title: t.inspector.tabs.camera.title,
+      icon: <Wand2 className="h-3.5 w-3.5" />,
+    },
+    {
+      value: "webcam" as const,
+      label: t.inspector.tabs.webcam.label,
+      title: t.inspector.tabs.webcam.title,
+      icon: <Camera className="h-3.5 w-3.5" />,
+    },
+    {
+      value: "layers" as const,
+      label: t.inspector.tabs.layers.label,
+      title: t.inspector.tabs.layers.title,
+      icon: <Keyboard className="h-3.5 w-3.5" />,
+    },
+  ];
+
+  const fmtPct = (v: number) => (locale === "tr" ? `%${v}` : `${v}%`);
 
   const handleBgImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -120,16 +149,16 @@ export function InspectorPanel({
 
   return (
     <aside
-      aria-label="Tasarım Denetçisi"
+      aria-label={t.inspector.asideAria}
       className="flex h-full flex-col border-t border-[var(--border-hairline)] bg-[var(--surface-page)] lg:w-[376px] lg:shrink-0 lg:border-t-0 lg:border-l"
     >
       {/* Tab Header with true CSS linear() spring sliding active pill */}
       <div className="border-b border-[var(--border-hairline)] p-2">
         <SpringSegmentedControl
-          options={INSPECTOR_TABS}
+          options={inspectorTabs}
           value={activeTab}
           onChange={onTabChange}
-          ariaLabel="Tasarım Denetçisi Sekmeleri"
+          ariaLabel={t.inspector.tabsAria}
           size="xs"
           fullWidth
         />
@@ -143,7 +172,7 @@ export function InspectorPanel({
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                  16 Küratörlü Duvar Kâğıdı
+                  {t.inspector.background.curatedTitle}
                 </h3>
                 <span className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
                   Canvas2D
@@ -158,7 +187,7 @@ export function InspectorPanel({
                       key={wp.id}
                       type="button"
                       title={wp.name}
-                      aria-label={`Duvar kâğıdı: ${wp.name}`}
+                      aria-label={`${t.inspector.background.wallpaperAriaPrefix} ${wp.name}`}
                       aria-pressed={active}
                       onClick={() =>
                         onUpdateProject(
@@ -187,12 +216,16 @@ export function InspectorPanel({
 
             <section className="space-y-2.5">
               <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                Düz Editoryal Renkler
+                {t.inspector.background.solidTitle}
               </h3>
               <div className="grid grid-cols-3 gap-2">
                 {solids.map((wp) => {
                   const active =
                     !project.background.customImageDataUrl && project.background.wallpaperId === wp.id;
+                  const solidLabel =
+                    t.inspector.background.solidNames[
+                      wp.id as keyof typeof t.inspector.background.solidNames
+                    ] ?? wp.name;
                   return (
                     <button
                       key={wp.id}
@@ -222,7 +255,7 @@ export function InspectorPanel({
                         style={{ backgroundColor: wp.css }}
                         aria-hidden="true"
                       />
-                      <span className="whitespace-nowrap">{wp.name}</span>
+                      <span className="whitespace-nowrap">{solidLabel}</span>
                     </button>
                   );
                 })}
@@ -230,7 +263,9 @@ export function InspectorPanel({
             </section>
 
             <section className="space-y-2.5">
-              <h3 className="text-xs font-bold text-[var(--ink-primary)]">Özel Arka Plan Görseli</h3>
+              <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                {t.inspector.background.customTitle}
+              </h3>
               <input
                 ref={bgFileRef}
                 type="file"
@@ -245,7 +280,7 @@ export function InspectorPanel({
                   className="pressable inline-flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                 >
                   <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Görsel Yükle
+                  {t.inspector.background.uploadBtn}
                 </button>
                 {project.background.customImageDataUrl && (
                   <button
@@ -261,13 +296,13 @@ export function InspectorPanel({
                     }
                     className="pressable rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
                   >
-                    Kaldır
+                    {t.common.remove}
                   </button>
                 )}
               </div>
 
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2.5 text-xs font-medium text-[var(--ink-primary)]">
-                <span>İnce nokta dokusu (Editoryal doku)</span>
+                <span>{t.inspector.background.grainToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.background.subtleGrain}
@@ -291,25 +326,20 @@ export function InspectorPanel({
         {activeTab === "frame" && (
           <>
             <section className="space-y-2.5">
-              <h3 className="text-xs font-bold text-[var(--ink-primary)]">Pencere Çerçevesi</h3>
+              <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                {t.inspector.frame.styleTitle}
+              </h3>
               <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { id: "macos", label: "macOS Trafik Işığı" },
-                    { id: "browser", label: "Tarayıcı Adres Çubuğu" },
-                    { id: "glass", label: "Çerçevesiz Cam" },
-                    { id: "none", label: "Saf Görüntü" },
-                  ] as Array<{ id: FrameStyleId; label: string }>
-                ).map((item) => {
-                  const active = project.frame.style === item.id;
+                {(["macos", "browser", "glass", "none"] as FrameStyleId[]).map((id) => {
+                  const active = project.frame.style === id;
                   return (
                     <button
-                      key={item.id}
+                      key={id}
                       type="button"
                       aria-pressed={active}
                       onClick={() =>
                         onUpdateProject(
-                          (prev) => ({ ...prev, frame: { ...prev.frame, style: item.id } }),
+                          (prev) => ({ ...prev, frame: { ...prev.frame, style: id } }),
                           true,
                         )
                       }
@@ -319,7 +349,7 @@ export function InspectorPanel({
                           : "border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                       }`}
                     >
-                      {item.label}
+                      {t.inspector.frame.styles[id]}
                     </button>
                   );
                 })}
@@ -331,7 +361,7 @@ export function InspectorPanel({
                     htmlFor="browser-url-input"
                     className="block text-xs font-semibold text-[var(--ink-secondary)]"
                   >
-                    Düzenlenebilir Alan Adı
+                    {t.inspector.frame.browserUrlLabel}
                   </label>
                   <input
                     id="browser-url-input"
@@ -358,7 +388,7 @@ export function InspectorPanel({
                     htmlFor="window-title-input"
                     className="block text-xs font-semibold text-[var(--ink-secondary)]"
                   >
-                    Pencere Başlığı
+                    {t.inspector.frame.windowTitleLabel}
                   </label>
                   <input
                     id="window-title-input"
@@ -382,7 +412,7 @@ export function InspectorPanel({
             <section className="space-y-3.5">
               <SliderField
                 id="slider-padding"
-                label="İç Boşluk (Padding)"
+                label={t.inspector.frame.padding}
                 value={project.frame.padding}
                 min={0}
                 max={160}
@@ -397,7 +427,7 @@ export function InspectorPanel({
               />
               <SliderField
                 id="slider-radius"
-                label="Köşe Yuvarlatma"
+                label={t.inspector.frame.borderRadius}
                 value={project.frame.borderRadius}
                 min={0}
                 max={40}
@@ -412,12 +442,12 @@ export function InspectorPanel({
               />
               <SliderField
                 id="slider-shadow"
-                label="Çok Katmanlı Derinlik Gölgesi"
+                label={t.inspector.frame.shadowDepth}
                 value={Math.round(project.frame.shadowIntensity * 100)}
                 min={0}
                 max={100}
                 step={2}
-                display={`%${Math.round(project.frame.shadowIntensity * 100)}`}
+                display={fmtPct(Math.round(project.frame.shadowIntensity * 100))}
                 onChange={(v) =>
                   onUpdateProject(
                     (prev) => ({ ...prev, frame: { ...prev.frame, shadowIntensity: v / 100 } }),
@@ -428,7 +458,7 @@ export function InspectorPanel({
               <div className="border-t border-[var(--border-hairline)] pt-3">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-bold text-[var(--ink-primary)]">
-                    3D İzometrik Sunum Eğimi
+                    {t.inspector.frame.tiltSectionTitle}
                   </span>
                   {(project.frame.tiltX !== 0 || project.frame.tiltY !== 0) && (
                     <button
@@ -444,14 +474,14 @@ export function InspectorPanel({
                       }
                       className="text-[11px] font-semibold text-[var(--accent-zoom)] hover:underline"
                     >
-                      Sıfırla
+                      {t.common.reset}
                     </button>
                   )}
                 </div>
                 <div className="space-y-3">
                   <SliderField
                     id="slider-tilt-x"
-                    label="Dikey Eğim (Tilt X)"
+                    label={t.inspector.frame.tiltX}
                     value={project.frame.tiltX}
                     min={-16}
                     max={16}
@@ -466,7 +496,7 @@ export function InspectorPanel({
                   />
                   <SliderField
                     id="slider-tilt-y"
-                    label="Yatay Perspektif (Tilt Y)"
+                    label={t.inspector.frame.tiltY}
                     value={project.frame.tiltY}
                     min={-16}
                     max={16}
@@ -490,11 +520,10 @@ export function InspectorPanel({
           <>
             <section className="space-y-2.5">
               <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                Kritik Sönümlü Yay Fiziği
+                {t.inspector.camera.springTitle}
               </h3>
               <div className="grid grid-cols-2 gap-2">
                 {(Object.keys(SPRING_PRESETS) as SpringPresetId[]).map((id) => {
-                  const preset = SPRING_PRESETS[id];
                   const active = project.camera.springPreset === id;
                   return (
                     <button
@@ -516,7 +545,7 @@ export function InspectorPanel({
                           : "border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                       }`}
                     >
-                      {preset.label}
+                      {t.inspector.camera.springs[id]}
                     </button>
                   );
                 })}
@@ -526,7 +555,9 @@ export function InspectorPanel({
             <section className="space-y-3 rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                  {selectedZoom ? `Seçili Blok · ${selectedZoom.label ?? "Zoom"}` : "Zoom Bloğu"}
+                  {selectedZoom
+                    ? `${t.inspector.camera.selectedBlockPrefix} · ${selectedZoom.label ?? "Zoom"}`
+                    : t.inspector.camera.zoomBlockFallback}
                 </h3>
                 <button
                   type="button"
@@ -534,7 +565,7 @@ export function InspectorPanel({
                   className="pressable inline-flex items-center gap-1 rounded-[var(--radius-chip)] bg-[var(--inv-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--inv-ink)]"
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
-                  Zoom Ekle
+                  {t.inspector.camera.addZoomBtn}
                 </button>
               </div>
 
@@ -550,13 +581,13 @@ export function InspectorPanel({
                       className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-[var(--accent-rec)] hover:underline"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
-                      Sil
+                      {t.common.delete}
                     </button>
                   </div>
 
                   <SliderField
                     id="slider-zoom-scale"
-                    label="Yakınlaştırma Çarpanı"
+                    label={t.inspector.camera.scaleLabel}
                     value={selectedZoom.scale}
                     min={MIN_ZOOM_SCALE}
                     max={MAX_ZOOM_SCALE}
@@ -580,12 +611,12 @@ export function InspectorPanel({
 
                   <SliderField
                     id="slider-zoom-x"
-                    label="Odak Noktası X"
+                    label={t.inspector.camera.focusXLabel}
                     value={Math.round(selectedZoom.targetX * 100)}
                     min={0}
                     max={100}
                     step={1}
-                    display={`%${Math.round(selectedZoom.targetX * 100)}`}
+                    display={fmtPct(Math.round(selectedZoom.targetX * 100))}
                     onChange={(v) =>
                       onUpdateProject(
                         (prev) => ({
@@ -604,12 +635,12 @@ export function InspectorPanel({
 
                   <SliderField
                     id="slider-zoom-y"
-                    label="Odak Noktası Y"
+                    label={t.inspector.camera.focusYLabel}
                     value={Math.round(selectedZoom.targetY * 100)}
                     min={0}
                     max={100}
                     step={1}
-                    display={`%${Math.round(selectedZoom.targetY * 100)}`}
+                    display={fmtPct(Math.round(selectedZoom.targetY * 100))}
                     onChange={(v) =>
                       onUpdateProject(
                         (prev) => ({
@@ -637,12 +668,14 @@ export function InspectorPanel({
                     }`}
                   >
                     <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-                    {focusPickMode ? "Tuvale Tıklayın (Aktif)" : "Tuvalden Hedef Odak Seç"}
+                    {focusPickMode
+                      ? t.inspector.camera.pickFocusActive
+                      : t.inspector.camera.pickFocusIdle}
                   </button>
                 </div>
               ) : (
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Zaman çizelgesinde henüz zoom bloğu yok. Yukarıdan ekleyin veya tıklamalardan otomatik önerin.
+                  {t.inspector.camera.emptyZoomHint}
                 </p>
               )}
             </section>
@@ -654,11 +687,11 @@ export function InspectorPanel({
                 className="pressable inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent-copper)]" aria-hidden="true" />
-                Tıklamalardan Akıllı Zoom Öner ({project.timeline.clickEvents.length})
+                {t.inspector.camera.autoSuggestBtn} ({project.timeline.clickEvents.length})
               </button>
 
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                <span>Canlı tıklama halkası (Click Ripple)</span>
+                <span>{t.inspector.camera.clickRippleToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.camera.clickRippleEnabled}
@@ -676,7 +709,7 @@ export function InspectorPanel({
               </label>
 
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                <span>İmleç odak halesi</span>
+                <span>{t.inspector.camera.cursorHighlightToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.camera.cursorHighlightEnabled}
@@ -701,7 +734,7 @@ export function InspectorPanel({
           <>
             <section className="space-y-3">
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2.5 text-xs font-bold text-[var(--ink-primary)]">
-                <span>Webcam Balonunu Göster</span>
+                <span>{t.inspector.webcam.enableToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.webcam.enabled}
@@ -724,16 +757,18 @@ export function InspectorPanel({
                 className="pressable inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
               >
                 <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                {hasLiveWebcam ? "Canlı Kamerayı Kapat" : "Canlı Webcam Bağla (getUserMedia)"}
+                {hasLiveWebcam ? t.inspector.webcam.liveCloseBtn : t.inspector.webcam.liveOpenBtn}
               </button>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Balon Biçimi</span>
+                <span className="text-xs font-semibold text-[var(--ink-secondary)]">
+                  {t.inspector.webcam.shapeLabel}
+                </span>
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "circle", label: "Daire" },
-                      { id: "rounded", label: "Yuvarlatılmış Kare" },
+                      { id: "circle", label: t.inspector.webcam.shapeCircle },
+                      { id: "rounded", label: t.inspector.webcam.shapeRounded },
                     ] as const
                   ).map((item) => (
                     <button
@@ -763,37 +798,33 @@ export function InspectorPanel({
 
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  Köşe Konumu (veya tuvalde sürükleyin)
+                  {t.inspector.webcam.cornerLabel}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      { id: "top-left", label: "Sol Üst" },
-                      { id: "top-right", label: "Sağ Üst" },
-                      { id: "bottom-left", label: "Sol Alt" },
-                      { id: "bottom-right", label: "Sağ Alt" },
-                    ] as Array<{ id: WebcamCorner; label: string }>
-                  ).map((c) => (
+                  {(["top-left", "top-right", "bottom-left", "bottom-right"] as Exclude<
+                    WebcamCorner,
+                    "custom"
+                  >[]).map((cid) => (
                     <button
-                      key={c.id}
+                      key={cid}
                       type="button"
-                      aria-pressed={project.webcam.corner === c.id}
+                      aria-pressed={project.webcam.corner === cid}
                       onClick={() =>
                         onUpdateProject(
                           (prev) => ({
                             ...prev,
-                            webcam: { ...prev.webcam, corner: c.id },
+                            webcam: { ...prev.webcam, corner: cid },
                           }),
                           true,
                         )
                       }
                       className={`pressable rounded-[var(--radius-control)] border px-2.5 py-1.5 text-xs font-semibold ${
-                        project.webcam.corner === c.id
+                        project.webcam.corner === cid
                           ? "border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]"
                           : "border-[var(--border-hairline)] text-[var(--ink-secondary)]"
                       }`}
                     >
-                      {c.label}
+                      {t.inspector.webcam.corners[cid]}
                     </button>
                   ))}
                 </div>
@@ -801,12 +832,12 @@ export function InspectorPanel({
 
               <SliderField
                 id="slider-webcam-size"
-                label="Balon Boyutu"
+                label={t.inspector.webcam.sizeLabel}
                 value={Math.round(project.webcam.sizeRatio * 100)}
                 min={12}
                 max={30}
                 step={1}
-                display={`%${Math.round(project.webcam.sizeRatio * 100)}`}
+                display={fmtPct(Math.round(project.webcam.sizeRatio * 100))}
                 onChange={(v) =>
                   onUpdateProject(
                     (prev) => ({
@@ -819,7 +850,7 @@ export function InspectorPanel({
               />
 
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                <span>Konuşma anı ses halkası</span>
+                <span>{t.inspector.webcam.speakingRingToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.webcam.speakingRing}
@@ -838,9 +869,11 @@ export function InspectorPanel({
             </section>
 
             <section className="space-y-2.5 border-t border-[var(--border-hairline)] pt-4">
-              <h3 className="text-xs font-bold text-[var(--ink-primary)]">Ses Kaydı Tercihleri</h3>
+              <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                {t.inspector.webcam.audioTitle}
+              </h3>
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                <span>Mikrofon sesi kaydet</span>
+                <span>{t.inspector.webcam.micToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.audio.micEnabled}
@@ -857,7 +890,7 @@ export function InspectorPanel({
                 />
               </label>
               <label className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]">
-                <span>Sekme / sistem sesi yakala</span>
+                <span>{t.inspector.webcam.systemAudioToggle}</span>
                 <input
                   type="checkbox"
                   checked={project.audio.systemAudioEnabled}
@@ -883,11 +916,11 @@ export function InspectorPanel({
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                  Tuş Vuruşu / Başlık Katmanı (HUD)
+                  {t.inspector.layers.hudTitle}
                 </h3>
                 <input
                   type="checkbox"
-                  aria-label="Tuş vuruşu katmanını etkinleştir"
+                  aria-label={t.inspector.layers.hudEnableAria}
                   checked={project.camera.keystrokeHudEnabled}
                   onChange={(e) =>
                     onUpdateProject(
@@ -906,18 +939,18 @@ export function InspectorPanel({
                 <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
-                    aria-label="Klavye kısayolu"
+                    aria-label={t.inspector.layers.keysAria}
                     value={newKeyCombo}
                     onChange={(e) => setNewKeyCombo(e.target.value)}
-                    placeholder="Ctrl + K"
+                    placeholder={t.inspector.layers.keysPlaceholder}
                     className="font-mono-tech rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
                   />
                   <input
                     type="text"
-                    aria-label="Adım açıklaması"
+                    aria-label={t.inspector.layers.captionAria}
                     value={newKeyCaption}
                     onChange={(e) => setNewKeyCaption(e.target.value)}
-                    placeholder="Komut Paleti"
+                    placeholder={t.inspector.layers.captionPlaceholder}
                     className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
                   />
                 </div>
@@ -926,20 +959,23 @@ export function InspectorPanel({
                     type="button"
                     onClick={() => {
                       if (!newKeyCombo.trim()) return;
-                      onAddKeystrokeAtPlayhead(newKeyCombo.trim(), newKeyCaption.trim());
+                      onAddKeystrokeAtPlayhead(
+                        newKeyCombo.trim(),
+                        newKeyCaption.trim() || t.inspector.layers.captionPlaceholder,
+                      );
                     }}
                     className="pressable inline-flex flex-1 items-center justify-center gap-1 rounded-[var(--radius-control)] bg-[var(--inv-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--inv-ink)]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Oynatma Anına Ekle
+                    {t.inspector.layers.addAtPlayheadBtn}
                   </button>
                   <button
                     type="button"
                     onClick={onAddClickRippleAtPlayhead}
                     className="pressable rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)]"
-                    title="Oynatma anına tıklama halkası ekle"
+                    title={t.inspector.layers.addClickTitle}
                   >
-                    + Tıklama
+                    {t.inspector.layers.addClickBtn}
                   </button>
                 </div>
               </div>
@@ -963,7 +999,7 @@ export function InspectorPanel({
                     </div>
                     <button
                       type="button"
-                      aria-label={`${k.keys} katmanını sil`}
+                      aria-label={`${k.keys} ${t.inspector.layers.deleteHudAriaSuffix}`}
                       onClick={() => onDeleteKeystroke(k.id)}
                       className="pressable rounded p-1 text-[var(--ink-muted)] hover:text-[var(--accent-rec)]"
                     >
@@ -976,7 +1012,7 @@ export function InspectorPanel({
               {project.timeline.clickEvents.length > 0 && (
                 <div className="pt-1">
                   <span className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                    Tıklama Halkaları ({project.timeline.clickEvents.length})
+                    {t.inspector.layers.clickRipplesLabel} ({project.timeline.clickEvents.length})
                   </span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {project.timeline.clickEvents.map((c) => (
@@ -987,7 +1023,7 @@ export function InspectorPanel({
                         {formatTimecode(c.timeSec)}
                         <button
                           type="button"
-                          aria-label="Tıklama halkasını sil"
+                          aria-label={t.inspector.layers.deleteClickAria}
                           onClick={() => onDeleteClickRipple(c.id)}
                           className="text-[var(--ink-muted)] hover:text-[var(--accent-rec)]"
                         >
@@ -1003,27 +1039,29 @@ export function InspectorPanel({
             {/* IndexedDB + localStorage Templates */}
             <section className="space-y-2.5 border-t border-[var(--border-hairline)] pt-4">
               <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                Ayar Şablonları (IndexedDB)
+                {t.inspector.layers.templatesTitle}
               </h3>
               <div className="flex gap-1.5">
                 <input
                   type="text"
-                  aria-label="Yeni şablon adı"
+                  aria-label={t.inspector.layers.templateNameAria}
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
-                  placeholder="Örn: GitHub Koyu Lansman"
+                  placeholder={t.inspector.layers.templatePlaceholder}
                   className="min-w-0 flex-1 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
                 />
                 <button
                   type="button"
                   onClick={() => {
-                    onSaveTemplate(templateName.trim() || `Şablon ${templates.length + 1}`);
+                    onSaveTemplate(
+                      templateName.trim() || t.notices.templateDefaultName(templates.length + 1),
+                    );
                     setTemplateName("");
                   }}
                   className="pressable inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-page)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink-primary)]"
                 >
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                  Kaydet
+                  {t.common.save}
                 </button>
               </div>
               {templates.length > 0 ? (
@@ -1042,7 +1080,7 @@ export function InspectorPanel({
                       </button>
                       <button
                         type="button"
-                        aria-label={`${tpl.name} şablonunu sil`}
+                        aria-label={`${tpl.name} ${t.inspector.layers.deleteTemplateAriaSuffix}`}
                         onClick={() => onDeleteTemplate(tpl.id)}
                         className="text-[var(--ink-muted)] hover:text-[var(--accent-rec)]"
                       >
@@ -1053,14 +1091,16 @@ export function InspectorPanel({
                 </ul>
               ) : (
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  Mevcut duvar kâğıdı, çerçeve ve kamera ayarlarını tek tıkla geri çağırmak için şablon kaydedin.
+                  {t.inspector.layers.templatesEmpty}
                 </p>
               )}
             </section>
 
             {/* Full Project JSON Backup Round-Trip */}
             <section className="space-y-2 border-t border-[var(--border-hairline)] pt-4">
-              <h3 className="text-xs font-bold text-[var(--ink-primary)]">Proje JSON Yedeği</h3>
+              <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                {t.inspector.layers.backupTitle}
+              </h3>
               <input
                 ref={jsonFileRef}
                 type="file"
@@ -1079,7 +1119,7 @@ export function InspectorPanel({
                   className="pressable inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  .JSON İndir
+                  {t.inspector.layers.exportJsonBtn}
                 </button>
                 <button
                   type="button"
@@ -1087,7 +1127,7 @@ export function InspectorPanel({
                   className="pressable inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  .JSON Yükle
+                  {t.inspector.layers.importJsonBtn}
                 </button>
               </div>
             </section>

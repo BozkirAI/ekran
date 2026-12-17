@@ -1,6 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { ThemePreset } from "../engine/types";
+import { useI18n } from "../i18n/I18nContext";
 import { MorphIcon } from "./MorphIcon";
 
 interface ThemeRippleToggleProps {
@@ -48,6 +49,7 @@ export function ThemeRippleToggle({
   onSelectPreset,
   reducedMotion,
 }: ThemeRippleToggleProps) {
+  const { t } = useI18n();
   const isDark = DARK_PRESETS[themePreset];
 
   const handleToggle = (e: MouseEvent<HTMLButtonElement>) => {
@@ -102,8 +104,8 @@ export function ThemeRippleToggle({
     <button
       type="button"
       onClick={handleToggle}
-      aria-label={isDark ? "Aydınlık temaya geç" : "Koyu temaya geç"}
-      title={isDark ? "Aydınlık tema (Beyaz / Siyah)" : "Koyu tema (OLED Siyah)"}
+      aria-label={isDark ? t.common.switchToLight : t.common.switchToDark}
+      title={isDark ? t.common.switchToLightTitle : t.common.switchToDarkTitle}
       className="pressable inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
     >
       <MorphIcon iconKey={isDark ? "moon" : "sun"} reducedMotion={reducedMotion}>

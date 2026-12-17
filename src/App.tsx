@@ -14,6 +14,7 @@ import { BrandLockup } from "./components/BrandLockup";
 import { ExportModal } from "./components/ExportModal";
 import { InspectorPanel, type InspectorTabId } from "./components/InspectorPanel";
 import { LandingView } from "./components/LandingView";
+import { LanguageToggle } from "./components/LanguageToggle";
 import { MorphIcon } from "./components/MorphIcon";
 import { SpringSegmentedControl } from "./components/SpringSegmentedControl";
 import { StudioCanvas } from "./components/StudioCanvas";
@@ -53,6 +54,7 @@ import type {
   ZoomBlock,
 } from "./engine/types";
 import { runStudioExport, triggerBlobDownload } from "./engine/videoExporter";
+import { useI18n } from "./i18n/I18nContext";
 
 type ViewMode = "landing" | "studio";
 
@@ -77,6 +79,7 @@ function readInitialLowRam(): boolean {
 }
 
 export function App() {
+  const { locale, t } = useI18n();
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     window.location.hash === "#studio" ? "studio" : "landing",
   );
@@ -397,7 +400,7 @@ export function App() {
         updateProject(
           (prev) => ({
             ...prev,
-            name: cleanName || "İçe Aktarılan Kayıt",
+            name: cleanName || t.notices.importedDefaultName,
             audio: { ...prev.audio, waveformPeaks: peaks },
             timeline: {
               ...prev.timeline,
@@ -414,12 +417,12 @@ export function App() {
         );
         setSelectedZoomBlockId(null);
         setIsPlaying(true);
-        setStatusNotice(`"${file.name}" tarayıcıya yüklendi — sıfır sunucu aktarımı.`);
+        setStatusNotice(t.notices.importedVideo(file.name));
       } catch {
-        setStatusNotice("Video dosyası okunamadı. Geçerli bir .mp4 veya .webm dosyası seçin.");
+        setStatusNotice(t.notices.importVideoError);
       }
     },
-    [updateProject],
+    [t, updateProject],
   );
 
   const handleLoadDemoScene = useCallback(
@@ -482,7 +485,12 @@ export function App() {
     updateProject(
       (prev) => ({
         ...prev,
-        name: `Ekran Kaydı ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`,
+        name: t.notices.recordingDefaultName(
+          new Date().toLocaleTimeString(locale === "tr" ? "tr-TR" : "en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        ),
         audio: { ...prev.audio, waveformPeaks: peaks },
         timeline: {
           ...prev.timeline,
@@ -494,8 +502,8 @@ export function App() {
       }),
       true,
     );
-    setStatusNotice(`Kayıt tamamlandı (${roundedDur.toFixed(1)} sn). Zoom ve çerçeve düzenlemeye hazır.`);
-  }, [updateProject]);
+    setStatusNotice(t.notices.recordingFinished(roundedDur.toFixed(1)));
+  }, [locale, t, updateProject]);
 
   // Start Screen Recording with cinematic 3 - 2 - 1 SVG Countdown
   const handleStartRecording = useCallback(async () => {
@@ -557,15 +565,15 @@ export function App() {
       recordingStartWallRef.current = performance.now();
       playheadRef.current = 0;
       setIsRecording(true);
-      setStatusNotice("Canlı kayıt başladı. Sahneye tıklayarak akıllı odak noktaları işaretleyebilirsiniz.");
+      setStatusNotice(t.notices.recordingStarted);
     } catch (err) {
       setCountdownValue(null);
       const msg =
         err instanceof Error && err.name === "NotAllowedError"
-          ? "Ekran paylaşımı izni iptal edildi. Hazır demo sahnesiyle çalışmaya devam edebilirsiniz."
+          ? t.notices.recordingCancelled
           : err instanceof Error
             ? err.message
-            : "Ekran kaydı başlatılamadı.";
+            : t.notices.recordingFailed;
       setStatusNotice(msg);
     }
   }, [
@@ -575,6 +583,7 @@ export function App() {
     project.audio.systemAudioEnabled,
     project.webcam.enabled,
     reducedMotion,
+    t,
     updateProject,
   ]);
 
@@ -602,9 +611,9 @@ export function App() {
       setHasLiveWebcam(true);
       updateProject((prev) => ({ ...prev, webcam: { ...prev.webcam, enabled: true } }), true);
     } catch {
-      setStatusNotice("Kamera izni verilmedi. Demo sunucu balonuyla devam ediliyor.");
+      setStatusNotice(t.notices.webcamDenied);
     }
-  }, [updateProject]);
+  }, [t, updateProject]);
 
   // Timeline actions
   const handleAddZoomBlock = useCallback(
@@ -616,7 +625,7 @@ export function App() {
         project.timeline.durationSec,
       );
       if (!created) {
-        setStatusNotice("Zaman çizelgesinde yeni zoom bloğu için boş aralık kalmadı.");
+        setStatusNotice(t.notices.noZoomSlot);
         return;
       }
       updateProject(
@@ -634,7 +643,7 @@ export function App() {
       setSelectedZoomBlockId(created.id);
       setInspectorTab("camera");
     },
-    [project.timeline.zoomBlocks, project.timeline.durationSec, updateProject],
+    [project.timeline.zoomBlocks, project.timeline.durationSec, t, updateProject],
   );
 
   const handleAutoSuggestZooms = useCallback(() => {
@@ -643,7 +652,7 @@ export function App() {
       project.timeline.durationSec,
     );
     if (suggested.length === 0) {
-      setStatusNotice("Öneri üretmek için zaman çizelgesinde en az bir tıklama olayı gerekir.");
+      setStatusNotice(t.notices.needClickForAutoZoom);
       return;
     }
     updateProject(
@@ -654,17 +663,17 @@ export function App() {
       true,
     );
     setSelectedZoomBlockId(suggested[0]?.id ?? null);
-    setStatusNotice(`${suggested.length} akıllı kamera zoom bloğu oluşturuldu.`);
-  }, [project.timeline.clickEvents, project.timeline.durationSec, updateProject]);
+    setStatusNotice(t.notices.autoZoomCreated(suggested.length));
+  }, [project.timeline.clickEvents, project.timeline.durationSec, t, updateProject]);
 
   const handleAddMiddleCut = useCallback(() => {
-    const t = playheadRef.current;
+    const tNow = playheadRef.current;
     const dur = project.timeline.durationSec;
     const half = Math.min(0.45, dur * 0.08);
-    const startSec = Math.max(project.timeline.trimStartSec + 0.1, t - half);
-    const endSec = Math.min(project.timeline.trimEndSec - 0.1, t + half);
+    const startSec = Math.max(project.timeline.trimStartSec + 0.1, tNow - half);
+    const endSec = Math.min(project.timeline.trimEndSec - 0.1, tNow + half);
     if (endSec - startSec < 0.15) {
-      setStatusNotice("Ara kesme eklemek için oynatma çubuğunu klibin orta kısmına getirin.");
+      setStatusNotice(t.notices.middleCutHint);
       return;
     }
     updateProject(
@@ -717,21 +726,21 @@ export function App() {
           height: res.height,
         });
       } catch (err) {
-        setExportError(err instanceof Error ? err.message : "Dışa aktarma başarısız oldu.");
+        setExportError(err instanceof Error ? err.message : t.notices.exportFailed);
         setExportProgress(null);
       } finally {
         exportAbortRef.current = null;
       }
     },
-    [project, sourceKind, customBgImage, reducedMotion],
+    [project, sourceKind, customBgImage, reducedMotion, t],
   );
 
   const handleExportProjectJson = useCallback(() => {
     const json = serializeProject(project);
     const blob = new Blob([json], { type: "application/json" });
     triggerBlobDownload(blob, `${project.id || "bozkiredu-proje"}.json`);
-    setStatusNotice("Proje ayarları .json yedeği olarak indirildi.");
-  }, [project]);
+    setStatusNotice(t.notices.jsonExported);
+  }, [project, t]);
 
   const handleImportProjectJson = useCallback(
     async (file: File) => {
@@ -741,18 +750,18 @@ export function App() {
         setProject(restored);
         setSelectedZoomBlockId(restored.timeline.zoomBlocks[0]?.id ?? null);
         playheadRef.current = restored.timeline.trimStartSec;
-        setStatusNotice(`"${restored.name}" proje yedeği başarıyla geri yüklendi.`);
+        setStatusNotice(t.notices.jsonRestored(restored.name));
       } catch (err) {
-        setStatusNotice(err instanceof Error ? err.message : "Proje yedeği okunamadı.");
+        setStatusNotice(err instanceof Error ? err.message : t.notices.jsonError);
       }
     },
-    [],
+    [t],
   );
 
   const aspectOptions = ASPECT_RATIO_ORDER.map((id) => ({
     value: id,
-    label: ASPECT_RATIOS[id].shortLabel,
-    title: `${ASPECT_RATIOS[id].label} (${ASPECT_RATIOS[id].width}×${ASPECT_RATIOS[id].height})`,
+    label: t.aspectRatios[id].shortLabel,
+    title: `${t.aspectRatios[id].label} (${ASPECT_RATIOS[id].width}×${ASPECT_RATIOS[id].height})`,
   }));
 
   const handleFileInputImport = (e: ChangeEvent<HTMLInputElement>) => {
@@ -797,8 +806,8 @@ export function App() {
                   setViewMode("landing");
                   window.location.hash = "";
                 }}
-                aria-label="Tanıtım sayfasına dön"
-                title="KonPLR — BozkırEdu Ekran Stüdyosu Ana Sayfa"
+                aria-label={t.studio.backToLandingAria}
+                title={t.studio.backToLandingTitle}
                 className="pressable inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2 text-xs text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -809,7 +818,7 @@ export function App() {
 
               <input
                 type="text"
-                aria-label="Proje adı"
+                aria-label={t.studio.projectNameAria}
                 value={project.name}
                 onChange={(e) =>
                   updateProject((prev) => ({ ...prev, name: e.target.value }), false)
@@ -823,7 +832,7 @@ export function App() {
                   className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-rec)] bg-[var(--accent-rec-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-rec)]"
                 >
                   <span className="rec-dot-breathe h-2 w-2 rounded-full bg-[var(--accent-rec)]" />
-                  KAYITTA
+                  {t.studio.recordingBadge}
                 </span>
               )}
             </div>
@@ -849,17 +858,17 @@ export function App() {
                     />
                   )}
                 </MorphIcon>
-                <span>{isRecording ? "Kaydı Durdur" : "Ekran Kaydet"}</span>
+                <span>{isRecording ? t.studio.stopRecording : t.studio.recordScreen}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => importFileInputRef.current?.click()}
                 className="pressable inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-                title="Mevcut .mp4 veya .webm ekran kaydını içe aktar"
+                title={t.studio.importVideoTitle}
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden md:inline">Video İçe Aktar</span>
+                <span className="hidden md:inline">{t.studio.importVideo}</span>
               </button>
 
               <button
@@ -870,10 +879,10 @@ export function App() {
                     ? "border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]"
                     : "border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
                 }`}
-                title="Yerleşik 8 saniyelik BozkırEdu demo sahnesini yükle"
+                title={t.studio.demoSceneTitle}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden xl:inline">Demo Sahne</span>
+                <span className="hidden xl:inline">{t.studio.demoScene}</span>
               </button>
 
               <div className="hidden sm:block">
@@ -883,20 +892,20 @@ export function App() {
                   onChange={(ratio) =>
                     updateProject((prev) => ({ ...prev, aspectRatio: ratio }), true)
                   }
-                  ariaLabel="En-boy oranı seçici"
+                  ariaLabel={t.studio.aspectRatioAria}
                   size="sm"
                 />
               </div>
             </div>
 
-            {/* Right: Undo/Redo + Low-RAM + Theme + Export */}
+            {/* Right: Undo/Redo + Low-RAM + Lang + Theme + Export */}
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleUndo}
                 disabled={undoStack.length === 0}
-                aria-label="Geri al (Ctrl+Z)"
-                title="Geri Al (Ctrl+Z)"
+                aria-label={t.studio.undoAria}
+                title={t.studio.undoAria}
                 className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] disabled:opacity-35"
               >
                 <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -905,8 +914,8 @@ export function App() {
                 type="button"
                 onClick={handleRedo}
                 disabled={redoStack.length === 0}
-                aria-label="Yinele (Ctrl+Shift+Z)"
-                title="Yinele (Ctrl+Shift+Z)"
+                aria-label={t.studio.redoAria}
+                title={t.studio.redoAria}
                 className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] disabled:opacity-35"
               >
                 <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -916,8 +925,8 @@ export function App() {
                 type="button"
                 onClick={handleToggleLowRam}
                 aria-pressed={lowRamMode}
-                aria-label="Animasyonsuz ve Düşük RAM Modu"
-                title="Animasyonsuz / Düşük RAM Modu"
+                aria-label={t.common.lowRamAria}
+                title={t.common.lowRamTitle}
                 className={`pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border ${
                   lowRamMode
                     ? "border-[var(--border-strong)] bg-[var(--inv-bg)] text-[var(--inv-ink)]"
@@ -926,6 +935,8 @@ export function App() {
               >
                 <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+
+              <LanguageToggle compact />
 
               <ThemeRippleToggle
                 themePreset={themePreset}
@@ -944,7 +955,7 @@ export function App() {
                 <MorphIcon iconKey={exportProgress?.active ? "busy" : "dl"} reducedMotion={reducedMotion}>
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 </MorphIcon>
-                <span>Dışa Aktar</span>
+                <span>{t.studio.exportBtn}</span>
               </button>
             </div>
           </header>
@@ -957,7 +968,7 @@ export function App() {
               onChange={(ratio) =>
                 updateProject((prev) => ({ ...prev, aspectRatio: ratio }), true)
               }
-              ariaLabel="En-boy oranı seçici"
+              ariaLabel={t.studio.aspectRatioAria}
               size="sm"
               fullWidth
             />
@@ -976,7 +987,7 @@ export function App() {
                 onClick={() => setStatusNotice(null)}
                 className="ml-3 font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               >
-                Kapat
+                {t.common.close}
               </button>
             </div>
           )}
@@ -1044,7 +1055,7 @@ export function App() {
                   }
                   setFocusPickMode(false);
                   setStatusNotice(
-                    `Kamera odağı (%${Math.round(nx * 100)}, %${Math.round(ny * 100)}) olarak ayarlandı.`,
+                    t.notices.focusPicked(Math.round(nx * 100), Math.round(ny * 100)),
                   );
                 }}
                 onMoveWebcam={(nx, ny) => {
@@ -1196,7 +1207,7 @@ export function App() {
                 };
                 const updated = await saveTemplate(tpl);
                 setTemplates(updated);
-                setStatusNotice(`"${name}" şablonu IndexedDB deposuna kaydedildi.`);
+                setStatusNotice(t.notices.templateSaved(name));
               }}
               onApplyTemplate={(tpl) => {
                 updateProject(
@@ -1210,7 +1221,7 @@ export function App() {
                   }),
                   true,
                 );
-                setStatusNotice(`"${tpl.name}" şablonu uygulandı.`);
+                setStatusNotice(t.notices.templateApplied(tpl.name));
               }}
               onDeleteTemplate={async (id) => {
                 const remaining = await deleteTemplate(id);

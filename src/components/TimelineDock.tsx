@@ -16,6 +16,7 @@ import {
   updateZoomBlockBounds,
 } from "../engine/timelineLogic";
 import type { PlaybackSpeed, ProjectState, ZoomBlock } from "../engine/types";
+import { useI18n } from "../i18n/I18nContext";
 import { MorphIcon } from "./MorphIcon";
 
 interface TimelineDockProps {
@@ -59,6 +60,7 @@ export function TimelineDock({
   onUpdateZoomBlocks,
   onUpdateTrim,
 }: TimelineDockProps) {
+  const { t } = useI18n();
   const duration = Math.max(0.5, project.timeline.durationSec);
   const effectiveDuration = getEffectiveOutputDuration(project.timeline);
 
@@ -156,7 +158,7 @@ export function TimelineDock({
 
   return (
     <section
-      aria-label="Çok İzli Zaman Çizelgesi"
+      aria-label={t.timeline.sectionAria}
       className="flex shrink-0 flex-col border-t border-[var(--border-hairline)] bg-[var(--surface-page)]"
     >
       {/* Transport & Quick Timeline Actions Bar */}
@@ -165,7 +167,7 @@ export function TimelineDock({
           <button
             type="button"
             onClick={onTogglePlay}
-            aria-label={isPlaying ? "Duraklat (Boşluk)" : "Oynat (Boşluk)"}
+            aria-label={isPlaying ? t.timeline.pauseAria : t.timeline.playAria}
             className="pressable inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] bg-[var(--inv-bg)] text-[var(--inv-ink)]"
           >
             <MorphIcon iconKey={isPlaying ? "pause" : "play"} reducedMotion={reducedMotion}>
@@ -186,7 +188,7 @@ export function TimelineDock({
           </div>
 
           <span
-            title="Canlı sahne kare hızı"
+            title={t.timeline.fpsTitle}
             className="font-mono-tech hidden rounded-[var(--radius-chip)] border border-[var(--border-hairline)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] sm:inline-block"
           >
             {liveFps} FPS
@@ -200,23 +202,23 @@ export function TimelineDock({
             className="pressable inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent-zoom)] bg-[var(--accent-zoom-soft)] px-2.5 py-1 text-xs font-bold text-[var(--ink-primary)]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Zoom Bloğu
+            {t.timeline.addZoomBtn}
           </button>
 
           <button
             type="button"
             onClick={onAddMiddleCut}
             className="pressable inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-            title="Oynatma çubuğu çevresinde ara kesme (atlanacak aralık) ekle"
+            title={t.timeline.addCutTitle}
           >
             <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
-            Ara Kes
+            {t.timeline.addCutBtn}
           </button>
 
           {/* Playback Speed selector */}
           <div
             role="group"
-            aria-label="Klip hızı"
+            aria-label={t.timeline.speedGroupAria}
             className="inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5"
           >
             {SPEEDS.map((spd) => {
@@ -240,7 +242,7 @@ export function TimelineDock({
           </div>
 
           <span className="font-mono-tech hidden text-[11px] text-[var(--ink-muted)] md:inline">
-            Çıktı: {effectiveDuration.toFixed(1)} sn
+            {t.timeline.outputLabel} {effectiveDuration.toFixed(1)} {t.timeline.secUnit}
           </span>
         </div>
       </div>
@@ -250,23 +252,23 @@ export function TimelineDock({
         {/* Left Track Labels */}
         <div className="hidden w-32 shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[11px] font-semibold text-[var(--ink-secondary)] sm:flex">
           <div className="flex h-6 items-center border-b border-[var(--border-hairline)] px-2.5 font-mono-tech text-[10px] text-[var(--ink-muted)]">
-            ZAMAN
+            {t.timeline.tracks.time}
           </div>
           <div className="flex h-9 items-center gap-1.5 border-b border-[var(--border-hairline)] px-2.5">
             <Scissors className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">Video / Kırpma</span>
+            <span className="truncate">{t.timeline.tracks.videoTrim}</span>
           </div>
           <div className="flex h-10 items-center gap-1.5 border-b border-[var(--border-hairline)] px-2.5">
             <ZoomIn className="h-3 w-3 shrink-0 text-[var(--accent-zoom)]" aria-hidden="true" />
-            <span className="truncate">Kamera Zoom</span>
+            <span className="truncate">{t.timeline.tracks.cameraZoom}</span>
           </div>
           <div className="flex h-7 items-center gap-1.5 border-b border-[var(--border-hairline)] px-2.5">
             <Sparkles className="h-3 w-3 shrink-0 text-[var(--accent-copper)]" aria-hidden="true" />
-            <span className="truncate">HUD / Tıklama</span>
+            <span className="truncate">{t.timeline.tracks.hudClick}</span>
           </div>
           <div className="flex h-8 items-center gap-1.5 px-2.5">
             <Volume2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">Ses Dalga</span>
+            <span className="truncate">{t.timeline.tracks.audioWave}</span>
           </div>
         </div>
 
@@ -326,7 +328,7 @@ export function TimelineDock({
               {/* Left Trim Handle */}
               <div
                 role="slider"
-                aria-label="Başlangıç kırpma tutamacı"
+                aria-label={t.timeline.trimStartAria}
                 aria-valuemin={0}
                 aria-valuemax={duration}
                 aria-valuenow={project.timeline.trimStartSec}
@@ -356,7 +358,7 @@ export function TimelineDock({
               {/* Right Trim Handle */}
               <div
                 role="slider"
-                aria-label="Bitiş kırpma tutamacı"
+                aria-label={t.timeline.trimEndAria}
                 aria-valuemin={0}
                 aria-valuemax={duration}
                 aria-valuenow={project.timeline.trimEndSec}
@@ -386,11 +388,11 @@ export function TimelineDock({
                   key={cut.id}
                   style={{ left: `${cLeft}%`, width: `${cWidth}%` }}
                   className="absolute inset-y-1 z-10 flex items-center justify-center rounded-[4px] border border-dashed border-[var(--accent-rec)] bg-[var(--accent-rec-soft)]"
-                  title="Ara kesme (dışa aktarımda atlanır)"
+                  title={t.timeline.cutTooltip}
                 >
                   <button
                     type="button"
-                    aria-label="Ara kesmeyi kaldır"
+                    aria-label={t.timeline.removeCutAria}
                     onClick={(e) => {
                       e.stopPropagation();
                       onRemoveCut(cut.id);
@@ -410,7 +412,7 @@ export function TimelineDock({
               onAddZoomBlock(clientXToTime(e.clientX));
             }}
             className="relative h-10 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]"
-            title="Çift tıklayarak bu saniyeye Zoom Bloğu ekleyin"
+            title={t.timeline.zoomTrackTooltip}
           >
             {project.timeline.zoomBlocks.map((block) => {
               const leftPct = (block.startSec / duration) * 100;
@@ -509,7 +511,7 @@ export function TimelineDock({
                 <span
                   key={click.id}
                   style={{ left: `${leftPct}%`, backgroundColor: click.color || "var(--accent-zoom)" }}
-                  title={`Tıklama halkası · ${formatTimecode(click.timeSec)}`}
+                  title={`${t.timeline.clickPinPrefix} · ${formatTimecode(click.timeSec)}`}
                   className="pointer-events-none absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px]"
                 />
               );

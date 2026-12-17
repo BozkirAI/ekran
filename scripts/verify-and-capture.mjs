@@ -111,6 +111,19 @@ async function main() {
 
       await page.screenshot({ path: path.join(artifactsDir, "desktop-landing.png"), fullPage: false });
 
+      // Verify EN language toggle works cleanly on Landing & syncs <html lang="en">
+      await page.getByRole("button", { name: /İngilizce diline geç/i }).click();
+      await page.waitForTimeout(200);
+      const htmlLangEn = await page.evaluate(() => document.documentElement.lang);
+      const enHeading = await page.locator("h1").textContent();
+      if (htmlLangEn !== "en" || !enHeading?.includes("Cinematic screen recorder")) {
+        throw new Error(`EN dil geçişi doğrulanamadı: lang=${htmlLangEn}, h1=${enHeading}`);
+      }
+      await page.screenshot({ path: path.join(artifactsDir, "desktop-landing-en.png"), fullPage: false });
+      // Switch back to TR for default Turkish flow check
+      await page.getByRole("button", { name: /Switch language to Turkish/i }).click();
+      await page.waitForTimeout(150);
+
       // Generate brand raster PNG assets (og-cover.png, favicon.png, icon-192.png, icon-512.png)
       await generateBrandPngAssets(browser);
 

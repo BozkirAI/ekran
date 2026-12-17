@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { ASPECT_RATIOS } from "../engine/layoutMath";
 import { getEffectiveOutputDuration } from "../engine/timelineLogic";
 import type { ExportFormat, ExportProgress, ProjectState } from "../engine/types";
+import { useI18n } from "../i18n/I18nContext";
 import { MorphIcon } from "./MorphIcon";
 
 interface ExportModalProps {
@@ -34,6 +35,7 @@ export function ExportModal({
   onCancelExport,
   reducedMotion,
 }: ExportModalProps) {
+  const { locale, t } = useI18n();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export function ExportModal({
   const ringR = 46;
   const ringCircumference = 2 * Math.PI * ringR;
   const ringOffset = ringCircumference * (1 - Math.max(0, Math.min(1, exportProgress?.progress ?? 0)));
+  const unit = t.exportModal.secUnit;
 
   const formats: Array<{
     id: ExportFormat;
@@ -69,35 +72,35 @@ export function ExportModal({
   }> = [
     {
       id: "gif-readme",
-      title: "GitHub README demo.gif",
-      badge: "960×540 · Median-Cut 256",
-      meta: `~${outDuration.toFixed(1)} sn · 12 FPS · Döngülü`,
-      desc: "GitHub README ve belge sayfaları için renk nicemlemeli, cam gibi net ve düşük boyutlu animasyonlu GIF.",
+      title: t.exportModal.formats["gif-readme"].title,
+      badge: t.exportModal.formats["gif-readme"].badge,
+      meta: `~${outDuration.toFixed(1)} ${unit} · ${t.exportModal.formats["gif-readme"].metaSuffix}`,
+      desc: t.exportModal.formats["gif-readme"].desc,
       icon: Sparkles,
       featured: true,
     },
     {
       id: "webm",
-      title: "Filigransız WebM Video",
+      title: t.exportModal.formats.webm.title,
       badge: `${aspectSpec.width}×${aspectSpec.height} · 10 Mbps`,
-      meta: `${outDuration.toFixed(1)} sn · VP9/VP8 · Sıfır sunucu`,
-      desc: "Ürün lansmanları ve web siteleri için yüksek bit hızlı, sıfır filigranlı açık kaynak WebM video çıktısı.",
+      meta: `${outDuration.toFixed(1)} ${unit} · ${t.exportModal.formats.webm.metaSuffix}`,
+      desc: t.exportModal.formats.webm.desc,
       icon: Film,
     },
     {
       id: "mp4",
-      title: "Filigransız MP4 Video",
+      title: t.exportModal.formats.mp4.title,
       badge: `${aspectSpec.width}×${aspectSpec.height} · H.264`,
-      meta: `${outDuration.toFixed(1)} sn · Sosyal medya uyumlu`,
-      desc: "Tarayıcı destekliyorsa doğrudan H.264 MP4, değilse otomatik yüksek uyumlu WebM olarak kaydeder.",
+      meta: `${outDuration.toFixed(1)} ${unit} · ${t.exportModal.formats.mp4.metaSuffix}`,
+      desc: t.exportModal.formats.mp4.desc,
       icon: Film,
     },
     {
       id: "png-4k",
-      title: "4K PNG Kapak Görseli",
-      badge: `${aspectSpec.export4kWidth}×${aspectSpec.export4kHeight} · Kayıpsız`,
-      meta: "Mevcut oynatma karesi · Anında",
-      desc: "YouTube küçük resmi, lansman kapağı veya sosyal medya paylaşımı için anlık 4K yüksek çözünürlüklü PNG.",
+      title: t.exportModal.formats["png-4k"].title,
+      badge: `${aspectSpec.export4kWidth}×${aspectSpec.export4kHeight} · ${t.exportModal.formats["png-4k"].badgeSuffix}`,
+      meta: t.exportModal.formats["png-4k"].meta,
+      desc: t.exportModal.formats["png-4k"].desc,
       icon: ImageIcon,
     },
   ];
@@ -116,18 +119,16 @@ export function ExportModal({
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <h2 id="export-modal-title" className="text-xl font-extrabold text-[var(--ink-primary)]">
-              Filigransız Dışa Aktar
+              {t.exportModal.title}
             </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Tüm kareler yalnızca tarayıcınızda işlenir; hiçbir sunucuya yüklenmez.
-            </p>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">{t.exportModal.subtitle}</p>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             disabled={isBusy}
             onClick={onClose}
-            aria-label="Dışa aktarma penceresini kapat"
+            aria-label={t.exportModal.closeAria}
             className="pressable inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] text-[var(--ink-primary)] disabled:opacity-40"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +163,7 @@ export function ExportModal({
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-mono-tech text-2xl font-extrabold text-[var(--ink-primary)]">
-                  %{pct}
+                  {locale === "tr" ? `%${pct}` : `${pct}%`}
                 </span>
                 <span className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
                   {exportProgress.fps} FPS
@@ -174,14 +175,14 @@ export function ExportModal({
               {exportProgress.stageLabel}
             </p>
             <p className="font-mono-tech mt-1 text-xs text-[var(--ink-muted)]">
-              Kare {exportProgress.currentFrame} / {exportProgress.totalFrames}
+              {t.exportModal.frameProgress} {exportProgress.currentFrame} / {exportProgress.totalFrames}
             </p>
             <button
               type="button"
               onClick={onCancelExport}
               className="pressable mt-4 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-4 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
             >
-              İşlemi İptal Et
+              {t.exportModal.cancelBtn}
             </button>
           </div>
         )}
@@ -206,7 +207,8 @@ export function ExportModal({
               </span>
               <div>
                 <p className="font-semibold text-[var(--ink-primary)]">
-                  İndirildi: <span className="font-mono-tech">{lastResultInfo.filename}</span>
+                  {t.exportModal.downloadedPrefix}{" "}
+                  <span className="font-mono-tech">{lastResultInfo.filename}</span>
                 </p>
                 <p className="font-mono-tech text-xs text-[var(--ink-muted)]">
                   {lastResultInfo.width}×{lastResultInfo.height} · {formatBytes(lastResultInfo.sizeBytes)}
@@ -255,7 +257,7 @@ export function ExportModal({
                       <MorphIcon iconKey="dl" reducedMotion={reducedMotion}>
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       </MorphIcon>
-                      Üret
+                      {t.exportModal.produceBtn}
                     </span>
                   </div>
                 </button>

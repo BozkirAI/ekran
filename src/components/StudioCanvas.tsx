@@ -8,6 +8,7 @@ import {
 import { computeWebcamBounds, renderStudioFrame } from "../engine/sceneRenderer";
 import { evaluateCameraAtTime } from "../engine/springCamera";
 import type { ProjectState, SourceKind } from "../engine/types";
+import { useI18n } from "../i18n/I18nContext";
 
 interface StudioCanvasProps {
   project: ProjectState;
@@ -50,6 +51,7 @@ export function StudioCanvas({
   onDropVideoFile,
   onFpsSample,
 }: StudioCanvasProps) {
+  const { t } = useI18n();
   const frameWrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lastGeometryRef = useRef<StageGeometry | null>(null);
@@ -280,14 +282,14 @@ export function StudioCanvas({
           {focusPickMode && (
             <span className="inline-flex items-center gap-1 rounded-[var(--radius-chip)] border border-[var(--accent-zoom)] bg-[var(--accent-zoom-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)]">
               <Crosshair className="h-3 w-3" aria-hidden="true" />
-              Odak seçmek için tuvale tıklayın
+              {t.studio.focusPickBanner}
             </span>
           )}
         </div>
         {project.webcam.enabled && !focusPickMode && (
           <span className="hidden items-center gap-1 rounded-[var(--radius-chip)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)] sm:inline-flex">
             <Move className="h-3 w-3" aria-hidden="true" />
-            Webcam balonu sürüklenebilir
+            {t.studio.webcamDraggableHint}
           </span>
         )}
       </div>
@@ -311,7 +313,7 @@ export function StudioCanvas({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          aria-label="Sinematik ekran sahne monitörü"
+          aria-label={t.studio.canvasAria}
           className={`block h-full w-full ${
             focusPickMode ? "cursor-crosshair" : "cursor-default"
           }`}
@@ -321,10 +323,8 @@ export function StudioCanvas({
         {dragOver && (
           <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/70 text-white backdrop-blur-xs">
             <Video className="h-10 w-10" aria-hidden="true" />
-            <p className="mt-2 text-base font-bold">.MP4 veya .WebM kaydını bırakın</p>
-            <p className="text-xs text-white/75">
-              Dosya sunucuya yüklenmez, doğrudan tarayıcıda işlenir.
-            </p>
+            <p className="mt-2 text-base font-bold">{t.studio.dropOverlayTitle}</p>
+            <p className="text-xs text-white/75">{t.studio.dropOverlaySubtitle}</p>
           </div>
         )}
 
